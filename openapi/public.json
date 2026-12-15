@@ -1,0 +1,2209 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "sec.CompanyIntelligenceResponse": {
+      "properties": {
+        "degraded": {
+          "description": "Enrichment sources requested through `enrich` that could not be returned.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "financial_snapshot": {
+          "additionalProperties": {
+            "format": "float64",
+            "type": "number"
+          },
+          "description": "Latest annual figures keyed by `revenue`, `net_income`, `total_assets`, `total_liabilities`, `stockholders_equity` and `operating_cash_flow`, in the reporting currency.",
+          "type": "object"
+        },
+        "hiring": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.HiringBlock"
+            }
+          ],
+          "description": "Open-roles summary from the company's careers board. Present only when `enrich` includes `hiring` and data was available."
+        },
+        "latest_8k": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.Filing"
+            }
+          ],
+          "description": "Most recent 8-K material event filing."
+        },
+        "latest_annual_10k": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.Filing"
+            }
+          ],
+          "description": "Most recent 10-K annual report filing."
+        },
+        "latest_quarterly_10q": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.Filing"
+            }
+          ],
+          "description": "Most recent 10-Q quarterly report filing."
+        },
+        "market": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.MarketBlock"
+            }
+          ],
+          "description": "Optional cross-source enrichment (present only when requested via ?enrich=\nand the source succeeded). Degraded lists sources that were requested but\nunavailable (missing key/provider, upstream failure, or timeout)."
+        },
+        "news": {
+          "description": "Recent news headlines about the company. Present only when `enrich` includes `news` and headlines were available.",
+          "items": {
+            "$ref": "#/definitions/sec.NewsItem"
+          },
+          "type": "array"
+        },
+        "profile": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sec.CompanyProfile"
+            }
+          ],
+          "description": "Company identity block with CIK, ticker, name and industry classification."
+        },
+        "recent_events": {
+          "description": "Up to five most recent 8-K material event filings.",
+          "items": {
+            "$ref": "#/definitions/sec.EventFiling"
+          },
+          "type": "array"
+        },
+        "snapshot_fiscal_year": {
+          "description": "Fiscal year the `financial_snapshot` figures belong to.",
+          "type": "integer"
+        },
+        "snapshot_period_end": {
+          "description": "Last day of the period covered by the `financial_snapshot`, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "source_urls": {
+          "description": "URLs of the SEC data sets the response was built from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "sec.CompanyMatch": {
+      "properties": {
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "example": 320193,
+          "type": "integer"
+        },
+        "cik_padded": {
+          "description": "CIK number padded to 10 digits with a `CIK` prefix, as used in SEC data URLs.",
+          "example": "CIK0000320193",
+          "type": "string"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "example": "Apple Inc.",
+          "type": "string"
+        },
+        "ticker": {
+          "description": "Stock ticker symbol of the company.",
+          "example": "AAPL",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.CompanyProfile": {
+      "properties": {
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "type": "string"
+        },
+        "sic": {
+          "description": "Standard Industrial Classification (SIC) code of the company.",
+          "type": "string"
+        },
+        "sic_description": {
+          "description": "Text description of the SIC industry code.",
+          "type": "string"
+        },
+        "ticker": {
+          "description": "Primary stock ticker symbol of the company.",
+          "type": "string"
+        },
+        "tickers": {
+          "description": "All ticker symbols the company trades under.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "sec.CompanySearchResponse": {
+      "properties": {
+        "count": {
+          "description": "Number of companies returned.",
+          "example": 1,
+          "type": "integer"
+        },
+        "matches": {
+          "description": "Companies matching the query, exact ticker match first.",
+          "items": {
+            "$ref": "#/definitions/sec.CompanyMatch"
+          },
+          "type": "array"
+        },
+        "query": {
+          "description": "Ticker or company name that was searched.",
+          "example": "apple",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.EventFiling": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number that uniquely identifies the 8-K filing.",
+          "type": "string"
+        },
+        "filing_date": {
+          "description": "Date the 8-K was filed, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "items": {
+          "description": "Item numbers the 8-K reports on, as EDGAR lists them.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link to the filing's index page on sec.gov.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.Filing": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number that uniquely identifies the filing.",
+          "example": "0000320193-25-000081",
+          "type": "string"
+        },
+        "description": {
+          "description": "Short description of the main document, as EDGAR lists it.",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Every column of EDGAR's columnar filings block the typed fields above do not carry, at this\nfiling's row: `acceptanceDateTime`, `act`, `fileNumber`, `filmNumber`, `core_type`,\n`isInlineXBRL` and any other column EDGAR adds.",
+          "type": "object"
+        },
+        "filing_date": {
+          "description": "Date the filing was submitted to the SEC, in YYYY-MM-DD format.",
+          "example": "2025-10-31",
+          "type": "string"
+        },
+        "filing_index_url": {
+          "description": "Link to the filing's index page on sec.gov.",
+          "type": "string"
+        },
+        "form": {
+          "description": "SEC form type of the filing, such as `10-K`, `10-Q` or `8-K`.",
+          "example": "10-K",
+          "type": "string"
+        },
+        "is_xbrl": {
+          "description": "Whether the filing includes XBRL financial data.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Item numbers the filing covers, as EDGAR lists them.",
+          "type": "string"
+        },
+        "primary_doc_url": {
+          "description": "Link to the filing's main document on sec.gov.",
+          "type": "string"
+        },
+        "primary_document": {
+          "description": "File name of the filing's main document.",
+          "type": "string"
+        },
+        "report_date": {
+          "description": "Period end date the filing reports on, in YYYY-MM-DD format.",
+          "example": "2025-09-27",
+          "type": "string"
+        },
+        "size": {
+          "description": "Size of the filing's main document as EDGAR reports it.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FilingDocument": {
+      "properties": {
+        "name": {
+          "description": "File name of the document in the filing.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link to the document on sec.gov.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FilingResponse": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number that uniquely identifies the filing.",
+          "example": "0000320193-25-000081",
+          "type": "string"
+        },
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "cik_padded": {
+          "description": "CIK number padded to 10 digits with a `CIK` prefix, as used in SEC data URLs.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Short description of the main document, as EDGAR lists it.",
+          "type": "string"
+        },
+        "documents": {
+          "description": "Files that make up the filing.",
+          "items": {
+            "$ref": "#/definitions/sec.FilingDocument"
+          },
+          "type": "array"
+        },
+        "extras": {
+          "description": "Every column of EDGAR's columnar filings block the typed fields above do not carry, at this\nfiling's row: `acceptanceDateTime`, `act`, `fileNumber`, `filmNumber`, `core_type`,\n`isInlineXBRL` and any other column EDGAR adds.",
+          "type": "object"
+        },
+        "filing_date": {
+          "description": "Date the filing was submitted to the SEC, in YYYY-MM-DD format.",
+          "example": "2025-10-31",
+          "type": "string"
+        },
+        "filing_index_url": {
+          "description": "Link to the filing's index page on sec.gov.",
+          "type": "string"
+        },
+        "form": {
+          "description": "SEC form type of the filing, such as `10-K`, `10-Q` or `8-K`.",
+          "example": "10-K",
+          "type": "string"
+        },
+        "is_xbrl": {
+          "description": "Whether the filing includes XBRL financial data.",
+          "type": "boolean"
+        },
+        "items": {
+          "description": "Item numbers the filing covers, as EDGAR lists them.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "type": "string"
+        },
+        "primary_doc_url": {
+          "description": "Link to the filing's main document on sec.gov.",
+          "type": "string"
+        },
+        "primary_document": {
+          "description": "File name of the filing's main document.",
+          "type": "string"
+        },
+        "report_date": {
+          "description": "Period end date the filing reports on, in YYYY-MM-DD format.",
+          "example": "2025-09-27",
+          "type": "string"
+        },
+        "size": {
+          "description": "Size of the filing's main document as EDGAR reports it.",
+          "type": "integer"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FilingSection": {
+      "properties": {
+        "char_count": {
+          "description": "Length of the full section text before any truncation.",
+          "type": "integer"
+        },
+        "item": {
+          "description": "Item number of the section in the filing, such as `1A` or `7`.",
+          "example": "1A",
+          "type": "string"
+        },
+        "text": {
+          "description": "Plain text of the section, cut off at the `max_chars` limit.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Section heading, such as `Risk Factors`.",
+          "example": "Risk Factors",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "Whether `text` was cut short because the section exceeded `max_chars`.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FilingSectionsResponse": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number that uniquely identifies the filing.",
+          "type": "string"
+        },
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "count": {
+          "description": "Number of sections returned.",
+          "type": "integer"
+        },
+        "document_url": {
+          "description": "Link to the filing document the sections were taken from.",
+          "type": "string"
+        },
+        "form": {
+          "description": "SEC form type of the filing, such as `10-K`.",
+          "type": "string"
+        },
+        "sections": {
+          "description": "Item sections extracted from the filing, in item order.",
+          "items": {
+            "$ref": "#/definitions/sec.FilingSection"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FinancialConcept": {
+      "properties": {
+        "concept": {
+          "description": "XBRL tag the line resolved to.",
+          "type": "string"
+        },
+        "description": {
+          "description": "Definition of the tag from the taxonomy.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Label the filer's taxonomy gives the tag.",
+          "type": "string"
+        },
+        "taxonomy": {
+          "description": "Taxonomy the tag belongs to: `us-gaap` or `ifrs-full`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FinancialPeriod": {
+      "properties": {
+        "currency": {
+          "description": "ISO 4217 code of the currency the monetary lines are reported in.",
+          "example": "USD",
+          "type": "string"
+        },
+        "end_date": {
+          "description": "Last day of the period, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "fiscal_period": {
+          "description": "Fiscal period covered, such as `FY` for a full year.",
+          "example": "FY",
+          "type": "string"
+        },
+        "fiscal_year": {
+          "description": "Fiscal year the period belongs to.",
+          "type": "integer"
+        },
+        "form": {
+          "description": "SEC form type that reported the figures, such as `10-K`.",
+          "type": "string"
+        },
+        "lines": {
+          "additionalProperties": {
+            "format": "float64",
+            "type": "number"
+          },
+          "description": "Statement line values for the period, keyed by line name such as `revenue`.",
+          "type": "object"
+        },
+        "ratios": {
+          "additionalProperties": {
+            "format": "float64",
+            "type": "number"
+          },
+          "description": "Ratios are computed, normalized metrics derived from the lines (margins,\ncurrent ratio, debt-to-equity, free cash flow, YoY revenue growth) — a\nvalue-add over the raw statement figures.",
+          "type": "object"
+        },
+        "sources": {
+          "additionalProperties": {
+            "$ref": "#/definitions/sec.FinancialSource"
+          },
+          "description": "Sources says where each line's value came from, keyed by line name: the\nXBRL tag it resolved to and the filing observation (accession number,\nfiling date, form, frame, start and end dates, unit).",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FinancialSource": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number of the filing that reported the value.",
+          "type": "string"
+        },
+        "concept": {
+          "description": "XBRL tag the line resolved to, such as `RevenueFromContractWithCustomerExcludingAssessedTax`.",
+          "type": "string"
+        },
+        "end": {
+          "description": "Last day the value covers, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "filed": {
+          "description": "Date the filing that reported the value was submitted, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "form": {
+          "description": "SEC form type of the filing, such as `10-K`.",
+          "type": "string"
+        },
+        "frame": {
+          "description": "XBRL frame the value was assigned to, such as `CY2024`.",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day the value covers, in YYYY-MM-DD format; empty for point-in-time values.",
+          "type": "string"
+        },
+        "taxonomy": {
+          "description": "Taxonomy the tag belongs to: `us-gaap` or `ifrs-full`.",
+          "type": "string"
+        },
+        "unit": {
+          "description": "Unit the value is reported in, such as `USD` or `USD/shares`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FinancialsResponse": {
+      "properties": {
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "concepts": {
+          "additionalProperties": {
+            "$ref": "#/definitions/sec.FinancialConcept"
+          },
+          "description": "Concepts gives the XBRL tag, label and definition each statement line\nresolved to, keyed by line name.",
+          "type": "object"
+        },
+        "extras": {
+          "description": "Members of the companyfacts document the statement does not model: the\nentity name and CIK as EDGAR gives them and every taxonomy other than\n`us-gaap` and `ifrs-full` (such as `dei`, which holds the cover-page\nfacts like shares outstanding and public float).",
+          "type": "object"
+        },
+        "line_order": {
+          "description": "Statement line names in the order they appear on the statement.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "type": "string"
+        },
+        "period": {
+          "description": "Period type returned: `annual` or `quarterly`.",
+          "example": "annual",
+          "type": "string"
+        },
+        "periods": {
+          "description": "Reporting periods, newest first.",
+          "items": {
+            "$ref": "#/definitions/sec.FinancialPeriod"
+          },
+          "type": "array"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "statement": {
+          "description": "Statement returned: `income`, `balance` or `cash_flow`.",
+          "example": "income",
+          "type": "string"
+        },
+        "ticker": {
+          "description": "Stock ticker symbol of the company.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FrameFact": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number of the filing that reported the value.",
+          "type": "string"
+        },
+        "cik": {
+          "description": "Reporting company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "end": {
+          "description": "Last day of the period the value covers, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "entity_name": {
+          "description": "Name of the reporting company.",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Members of the upstream row that are not modelled above, such as the\nreporting company's state or country code (`loc`).",
+          "type": "object"
+        },
+        "form": {
+          "description": "SEC form type of the filing that reported the value.",
+          "type": "string"
+        },
+        "start": {
+          "description": "First day of the period the value covers, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value the company reported for the concept, in the unit given by `unit`.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FramesResponse": {
+      "properties": {
+        "concept": {
+          "description": "XBRL concept tag that was queried, such as `Assets`.",
+          "example": "Assets",
+          "type": "string"
+        },
+        "count": {
+          "description": "Number of facts returned.",
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Frame-level members of the upstream response that are not modelled above,\nsuch as the concept's label and description, the period code (`ccp`), the\nunit of measure (`uom`) and the data-point count (`pts`).",
+          "type": "object"
+        },
+        "facts": {
+          "description": "One reported value per company for the concept and frame.",
+          "items": {
+            "$ref": "#/definitions/sec.FrameFact"
+          },
+          "type": "array"
+        },
+        "period": {
+          "description": "Reporting frame that was queried, such as `CY2024Q4I`.",
+          "example": "CY2024Q4I",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "taxonomy": {
+          "description": "XBRL taxonomy the concept belongs to, such as `us-gaap`.",
+          "example": "us-gaap",
+          "type": "string"
+        },
+        "total": {
+          "description": "Number of companies that reported the concept for the frame.",
+          "type": "integer"
+        },
+        "unit": {
+          "description": "Unit of the reported values, such as `USD`.",
+          "example": "USD",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FullTextHit": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number of the filing that contains the match.",
+          "type": "string"
+        },
+        "cik": {
+          "description": "SEC Central Index Key (CIK) number of the filing company.",
+          "type": "integer"
+        },
+        "company_names": {
+          "description": "Names of the companies named on the filing, as EDGAR lists them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "document_url": {
+          "description": "Link to the matching document on sec.gov.",
+          "type": "string"
+        },
+        "filed_at": {
+          "description": "Date the filing was submitted, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "form": {
+          "description": "SEC form type of the matching document, such as `10-K`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.FullTextSearchResponse": {
+      "properties": {
+        "count": {
+          "description": "Number of hits returned on this page.",
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Every member of EDGAR's search response the typed fields do not carry, mirroring the object:\ntiming, shard counts, aggregations and, in `hits.hits[]` (aligned by index with `hits`), each\nhit's `_index`, `_score` and the `_source` members such as `file_num`, `film_num`, `sics`,\n`biz_states`, `inc_states`, `period_ending`, `file_description` and `items`.",
+          "type": "object"
+        },
+        "hits": {
+          "description": "Filing documents that match the query.",
+          "items": {
+            "$ref": "#/definitions/sec.FullTextHit"
+          },
+          "type": "array"
+        },
+        "page": {
+          "description": "Page number returned, starting at 1.",
+          "type": "integer"
+        },
+        "query": {
+          "description": "Search text that was run.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Total number of matches reported by EDGAR full-text search.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "sec.HiringBlock": {
+      "properties": {
+        "new_last_30d": {
+          "description": "Number of open roles posted in the last 30 days, among the roles sampled from the board.",
+          "type": "integer"
+        },
+        "provider": {
+          "description": "Applicant tracking system the open roles were read from, such as `greenhouse`.",
+          "type": "string"
+        },
+        "remote_pct": {
+          "description": "Share of open roles that are remote, in percent.",
+          "type": "number"
+        },
+        "source_url": {
+          "description": "URL the hiring data was read from.",
+          "type": "string"
+        },
+        "top_departments": {
+          "description": "Up to five departments with their open-role counts.",
+          "items": {
+            "$ref": "#/definitions/sec.NameCount"
+          },
+          "type": "array"
+        },
+        "total_open_roles": {
+          "description": "Number of roles currently open on the careers board.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "sec.Holding": {
+      "properties": {
+        "cusip": {
+          "description": "CUSIP identifier of the security.",
+          "type": "string"
+        },
+        "extras": {
+          "description": "Members of this position's information-table row that are not modelled\nabove, such as the other-manager sequence numbers and the voting\nauthority split (`votingAuthority`: sole, shared and none).",
+          "type": "object"
+        },
+        "investment_discretion": {
+          "description": "Type of investment discretion the manager holds over the position, such as `SOLE` or `DFND`.",
+          "type": "string"
+        },
+        "issuer": {
+          "description": "Name of the company that issued the security.",
+          "type": "string"
+        },
+        "put_call": {
+          "description": "Put or call, for option positions.",
+          "type": "string"
+        },
+        "share_type": {
+          "description": "`SH` when `shares` counts shares, `PRN` when it is a principal amount.",
+          "type": "string"
+        },
+        "shares": {
+          "description": "Number of shares or principal amount held, depending on `share_type`.",
+          "type": "number"
+        },
+        "title_of_class": {
+          "description": "Class of the security, such as `COM` for common stock.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Market value of the position as reported in the 13F filing.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "sec.HoldingsResponse": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number of the 13F filing the holdings come from.",
+          "type": "string"
+        },
+        "cik": {
+          "description": "Institutional manager's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "count": {
+          "description": "Number of holdings returned.",
+          "type": "integer"
+        },
+        "extras": {
+          "description": "Members of the filing the positions do not model. `primary_doc` is the\nfiling's cover document (filing manager and address, form 13F file number,\nreport type, signature block, summary page with the table totals and the\nincluded other managers) and `information_table` is any table-level member\noutside the positions.",
+          "type": "object"
+        },
+        "filing_date": {
+          "description": "Date the 13F was filed, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "holdings": {
+          "description": "Positions from the filing, largest value first.",
+          "items": {
+            "$ref": "#/definitions/sec.Holding"
+          },
+          "type": "array"
+        },
+        "manager_name": {
+          "description": "Name of the institutional investment manager.",
+          "type": "string"
+        },
+        "report_date": {
+          "description": "Quarter end date the holdings are reported for, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "total_holdings": {
+          "description": "Number of positions in the filing, before the `limit` is applied.",
+          "type": "integer"
+        },
+        "total_value": {
+          "description": "Sum of the value of every position in the filing.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "sec.InsiderResponse": {
+      "properties": {
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "type": "integer"
+        },
+        "count": {
+          "description": "Number of transactions returned.",
+          "type": "integer"
+        },
+        "filing_extras": {
+          "description": "Document-level members of each ownership filing that the transactions do\nnot model, keyed by accession number: the issuer, every reporting owner's\naddress and relationship, the derivative table, holdings, footnotes,\nremarks and signatures.",
+          "type": "object"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "ticker": {
+          "description": "Stock ticker symbol of the company.",
+          "type": "string"
+        },
+        "transactions": {
+          "description": "Insider transactions from recent Form 3, 4 and 5 filings.",
+          "items": {
+            "$ref": "#/definitions/sec.InsiderTransaction"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "sec.InsiderTransaction": {
+      "properties": {
+        "accession_number": {
+          "description": "SEC accession number that uniquely identifies the filing.",
+          "type": "string"
+        },
+        "acquired_or_disposed": {
+          "description": "`A` if the insider acquired the shares, `D` if disposed of them.",
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "extras": {
+          "description": "Members of this transaction's upstream row that are not modelled above,\nsuch as the form type, equity-swap flag, footnote references, ownership\nnature and any deemed-execution date.",
+          "type": "object"
+        },
+        "filing_date": {
+          "description": "Date the filing was submitted to the SEC, in YYYY-MM-DD format.",
+          "type": "string"
+        },
+        "filing_url": {
+          "description": "Link to the filing's index page on sec.gov.",
+          "type": "string"
+        },
+        "form": {
+          "description": "Ownership form type: `3`, `4`, `5` or an amendment such as `4/A`.",
+          "type": "string"
+        },
+        "is_director": {
+          "description": "Whether the insider is a director of the company.",
+          "type": "boolean"
+        },
+        "is_officer": {
+          "description": "Whether the insider is an officer of the company.",
+          "type": "boolean"
+        },
+        "is_ten_percent_owner": {
+          "description": "Whether the insider owns more than 10 percent of the company's shares.",
+          "type": "boolean"
+        },
+        "owner_name": {
+          "description": "Name of the insider who filed.",
+          "type": "string"
+        },
+        "owner_title": {
+          "description": "Insider's job title at the company, as stated on the filing.",
+          "type": "string"
+        },
+        "price_per_share": {
+          "description": "Price per share in the transaction.",
+          "type": "number"
+        },
+        "security_title": {
+          "description": "Title of the security traded, such as `Common Stock`.",
+          "type": "string"
+        },
+        "shares": {
+          "description": "Number of shares in the transaction.",
+          "type": "number"
+        },
+        "shares_owned_after": {
+          "description": "Number of shares the insider owns after the transaction.",
+          "type": "number"
+        },
+        "transaction_date": {
+          "description": "Date the transaction took place, in YYYY-MM-DD format.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.MarketBlock": {
+      "properties": {
+        "change_percent": {
+          "description": "Price change since the previous close, in percent.",
+          "type": "number"
+        },
+        "currency": {
+          "description": "Currency code the price is quoted in.",
+          "type": "string"
+        },
+        "day_high": {
+          "description": "Highest share price of the current trading day.",
+          "type": "number"
+        },
+        "day_low": {
+          "description": "Lowest share price of the current trading day.",
+          "type": "number"
+        },
+        "market_cap": {
+          "description": "Market capitalisation of the company.",
+          "type": "number"
+        },
+        "name": {
+          "description": "Company name shown with the quote.",
+          "type": "string"
+        },
+        "price": {
+          "description": "Latest share price, in `currency`.",
+          "type": "number"
+        },
+        "symbol": {
+          "description": "Ticker symbol of the quote.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.NameCount": {
+      "properties": {
+        "count": {
+          "description": "Number of open roles in the department.",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the department.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.NewsItem": {
+      "properties": {
+        "published_at": {
+          "description": "Time the article was published.",
+          "type": "string"
+        },
+        "publisher": {
+          "description": "Name of the outlet that published the article.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Headline of the news article.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Link to the article.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.SubmissionsResponse": {
+      "properties": {
+        "category": {
+          "description": "SEC filer category, such as `Large accelerated filer`.",
+          "example": "Large accelerated filer",
+          "type": "string"
+        },
+        "cik": {
+          "description": "Company's SEC Central Index Key (CIK) number.",
+          "example": 320193,
+          "type": "integer"
+        },
+        "cik_padded": {
+          "description": "CIK number padded to 10 digits with a `CIK` prefix, as used in SEC data URLs.",
+          "example": "CIK0000320193",
+          "type": "string"
+        },
+        "count": {
+          "description": "Number of filings returned.",
+          "type": "integer"
+        },
+        "entity_type": {
+          "description": "Type of filer, such as `operating`.",
+          "example": "operating",
+          "type": "string"
+        },
+        "exchanges": {
+          "description": "Stock exchanges the company is listed on, such as `Nasdaq`.",
+          "example": [
+            "Nasdaq"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "extras": {
+          "description": "Every member of the submissions document the typed fields do not carry, mirroring EDGAR's\nobject: the business and mailing addresses, phone, EIN, description, website, investor\nwebsite, insider-transaction flags, SIC and state details, former-name dates and the\nolder-filings shard listing. The filings carry their own extras.",
+          "type": "object"
+        },
+        "filings": {
+          "description": "Company's filings, newest first, after applying the form and date filters.",
+          "items": {
+            "$ref": "#/definitions/sec.Filing"
+          },
+          "type": "array"
+        },
+        "fiscal_year_end": {
+          "description": "Last day of the company's fiscal year in MMDD format, such as `0930`.",
+          "example": "0930",
+          "type": "string"
+        },
+        "former_names": {
+          "description": "Names the company has previously filed under.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Company name as registered with the SEC.",
+          "example": "Apple Inc.",
+          "type": "string"
+        },
+        "sic": {
+          "description": "Standard Industrial Classification (SIC) code of the company.",
+          "type": "string"
+        },
+        "sic_description": {
+          "description": "Text description of the SIC industry code.",
+          "type": "string"
+        },
+        "source_url": {
+          "description": "URL the data was read from.",
+          "type": "string"
+        },
+        "state_of_incorporation": {
+          "description": "Code of the state or country where the company is incorporated.",
+          "example": "CA",
+          "type": "string"
+        },
+        "tickers": {
+          "description": "Ticker symbols the company trades under.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "sec.companySearchResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.CompanySearchResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.filingResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.FilingResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.filingSectionsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.FilingSectionsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.financialsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.FinancialsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.framesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.FramesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.fullTextResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.FullTextSearchResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.holdingsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.HoldingsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.insiderResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.InsiderResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.intelligenceResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.CompanyIntelligenceResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sec.submissionsResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/sec.SubmissionsResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/sec/company/intelligence": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Aggregates a company's profile, a latest-annual financial snapshot, the latest 10-K/10-Q/8-K, and recent material events into one call. Provide cik or ticker. Optionally fuse live cross-source data with enrich (a comma list of market, news, hiring): market and news are keyed on the ticker; hiring needs ats plus that ATS's careers slug (or tenant/datacenter/site for Workday). Enrichment is best-effort — requested-but-unavailable sources are listed under degraded and never fail the SEC-native response.",
+        "operationId": "sec-company-intelligence",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Comma list of cross-source enrichments",
+            "enum": [
+              "market",
+              "news",
+              "hiring"
+            ],
+            "in": "query",
+            "name": "enrich",
+            "type": "string"
+          },
+          {
+            "description": "ATS provider for hiring enrichment",
+            "enum": [
+              "greenhouse",
+              "lever",
+              "ashby",
+              "workday",
+              "smartrecruiters"
+            ],
+            "in": "query",
+            "name": "ats",
+            "type": "string"
+          },
+          {
+            "description": "Careers board slug for hiring (greenhouse/lever/ashby/smartrecruiters)",
+            "in": "query",
+            "name": "careers_slug",
+            "type": "string"
+          },
+          {
+            "description": "Workday tenant (hiring, when ats=workday)",
+            "in": "query",
+            "name": "tenant",
+            "type": "string"
+          },
+          {
+            "description": "Workday datacenter shard (hiring, when ats=workday)",
+            "in": "query",
+            "name": "datacenter",
+            "type": "string"
+          },
+          {
+            "description": "Workday career site (hiring, when ats=workday)",
+            "in": "query",
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.intelligenceResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Company 360 overview from SEC data",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/company/search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Resolves a ticker symbol or company-name query to SEC EDGAR companies (CIK, ticker, name).",
+        "operationId": "sec-company-search",
+        "parameters": [
+          {
+            "description": "Ticker symbol or company name",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "apple"
+          },
+          {
+            "description": "Max matches, default 10, max 100",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.companySearchResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Resolve a ticker or company name to EDGAR companies",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/company/submissions": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a company's recent SEC filings (form, dates, primary document URL) filtered by form type and date range, plus company profile fields as reported by EDGAR: entity_type, former_names, exchanges, category, fiscal_year_end, state_of_incorporation. Provide cik or ticker.",
+        "operationId": "sec-company-submissions",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Filter by form type, e.g. 10-K, 10-Q, 8-K",
+            "in": "query",
+            "name": "form",
+            "type": "string",
+            "x-example": "10-K"
+          },
+          {
+            "description": "Earliest filing date (YYYY-MM-DD)",
+            "in": "query",
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "description": "Latest filing date (YYYY-MM-DD)",
+            "in": "query",
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "description": "Max filings, default 50, max 500",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.submissionsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List a company's EDGAR filings",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/filing": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a single SEC filing's metadata and primary document URL. Provide accession plus cik or ticker.",
+        "operationId": "sec-filing",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Accession number",
+            "in": "query",
+            "name": "accession",
+            "required": true,
+            "type": "string",
+            "x-example": "0000320193-25-000079"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.filingResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a single filing by accession number",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/filing/sections": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Extracts item sections (e.g. 1A Risk Factors, 7 MD&A) from a 10-K/10-Q/8-K primary document as clean text. Provide accession plus cik or ticker.",
+        "operationId": "sec-filing-sections",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Accession number",
+            "in": "query",
+            "name": "accession",
+            "required": true,
+            "type": "string",
+            "x-example": "0000320193-25-000079"
+          },
+          {
+            "description": "Comma-separated item numbers to return, e.g. 1A,7",
+            "in": "query",
+            "name": "items",
+            "type": "string",
+            "x-example": "1A,7"
+          },
+          {
+            "description": "Max characters per section, default 20000, max 200000",
+            "in": "query",
+            "name": "max_chars",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.filingSectionsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Extract 10-K/10-Q/8-K item sections",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/financials": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a company's financial statements across recent periods, resolving EDGAR's inconsistent XBRL tags to a stable schema. Provide cik or ticker.",
+        "operationId": "sec-financials",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Statement, default income",
+            "enum": [
+              "income",
+              "balance",
+              "cash_flow"
+            ],
+            "in": "query",
+            "name": "statement",
+            "type": "string"
+          },
+          {
+            "description": "Period basis, default annual",
+            "enum": [
+              "annual",
+              "quarterly"
+            ],
+            "in": "query",
+            "name": "period",
+            "type": "string"
+          },
+          {
+            "description": "Number of periods, default 5, max 20",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.financialsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Normalized income statement, balance sheet, or cash flow",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/frames": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns every filer's reported value for one XBRL concept in one reporting period (an EDGAR \"frame\").",
+        "operationId": "sec-frames",
+        "parameters": [
+          {
+            "description": "XBRL concept tag, e.g. Assets, Revenues",
+            "in": "query",
+            "name": "concept",
+            "required": true,
+            "type": "string",
+            "x-example": "Assets"
+          },
+          {
+            "description": "Reporting frame, e.g. CY2024, CY2024Q1, CY2024Q4I",
+            "in": "query",
+            "name": "period",
+            "required": true,
+            "type": "string",
+            "x-example": "CY2024Q4I"
+          },
+          {
+            "description": "Unit of measure, default USD",
+            "in": "query",
+            "name": "unit",
+            "type": "string",
+            "x-example": "USD"
+          },
+          {
+            "description": "XBRL taxonomy, default us-gaap",
+            "enum": [
+              "dei",
+              "ifrs-full",
+              "srt",
+              "us-gaap"
+            ],
+            "in": "query",
+            "name": "taxonomy",
+            "type": "string"
+          },
+          {
+            "description": "Max companies, default 200, max 2000",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.framesResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Cross-company values for one XBRL concept and period",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/full-text-search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Searches the full text of SEC EDGAR filings, filtered by form and date, with pagination. Free where incumbents gate full-text search behind paid tiers.",
+        "operationId": "sec-full-text-search",
+        "parameters": [
+          {
+            "description": "Search query (supports quoted phrases)",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "type": "string",
+            "x-example": "artificial intelligence"
+          },
+          {
+            "description": "Filter by form types, comma-separated",
+            "in": "query",
+            "name": "forms",
+            "type": "string",
+            "x-example": "10-K"
+          },
+          {
+            "description": "Earliest filing date (YYYY-MM-DD)",
+            "in": "query",
+            "name": "from",
+            "type": "string"
+          },
+          {
+            "description": "Latest filing date (YYYY-MM-DD)",
+            "in": "query",
+            "name": "to",
+            "type": "string"
+          },
+          {
+            "description": "1-based page number, default 1",
+            "in": "query",
+            "name": "page",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.fullTextResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Full-text search across EDGAR filings",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/insider": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a company's recent insider transactions from Form 3/4/5 ownership filings (owner, role, security, shares, price). Provide cik or ticker.",
+        "operationId": "sec-insider",
+        "parameters": [
+          {
+            "description": "SEC CIK (numeric or zero-padded)",
+            "in": "query",
+            "name": "cik",
+            "type": "string",
+            "x-example": "320193"
+          },
+          {
+            "description": "Ticker symbol (alternative to cik)",
+            "in": "query",
+            "name": "ticker",
+            "type": "string",
+            "x-example": "AAPL"
+          },
+          {
+            "description": "Max transactions, default 10, max 30",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.insiderResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Insider transactions (Forms 3/4/5)",
+        "tags": [
+          "sec"
+        ]
+      }
+    },
+    "/sec/institutional-holdings": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the latest 13F-HR holdings for an institutional manager (by CIK): issuer, value, shares, sorted by value.",
+        "operationId": "sec-institutional-holdings",
+        "parameters": [
+          {
+            "description": "Institutional manager CIK",
+            "in": "query",
+            "name": "cik",
+            "required": true,
+            "type": "string",
+            "x-example": "1067983"
+          },
+          {
+            "description": "Max holdings, default 50, max 1000",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sec.holdingsResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Institutional holdings (13F-HR)",
+        "tags": [
+          "sec"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "sec"
+    }
+  ]
+}

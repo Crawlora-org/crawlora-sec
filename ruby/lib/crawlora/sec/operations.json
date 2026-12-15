@@ -1,0 +1,785 @@
+{
+  "platform": "sec",
+  "operationCount": 10,
+  "operationIds": [
+    "sec-company-intelligence",
+    "sec-company-search",
+    "sec-company-submissions",
+    "sec-filing",
+    "sec-filing-sections",
+    "sec-financials",
+    "sec-frames",
+    "sec-full-text-search",
+    "sec-insider",
+    "sec-institutional-holdings"
+  ],
+  "methods": {
+    "company_intelligence": "sec-company-intelligence",
+    "company_search": "sec-company-search",
+    "company_submissions": "sec-company-submissions",
+    "filing": "sec-filing",
+    "filing_sections": "sec-filing-sections",
+    "financials": "sec-financials",
+    "frames": "sec-frames",
+    "full_text_search": "sec-full-text-search",
+    "insider": "sec-insider",
+    "institutional_holdings": "sec-institutional-holdings"
+  },
+  "operations": {
+    "sec-company-intelligence": {
+      "id": "sec-company-intelligence",
+      "method": "GET",
+      "path": "/sec/company/intelligence",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "enrich",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "market",
+            "news",
+            "hiring"
+          ]
+        },
+        {
+          "name": "ats",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "greenhouse",
+            "lever",
+            "ashby",
+            "workday",
+            "smartrecruiters"
+          ]
+        },
+        {
+          "name": "careers_slug",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "tenant",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "datacenter",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "site",
+          "in": "query",
+          "type": "string"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Comma list of cross-source enrichments",
+          "enum": [
+            "market",
+            "news",
+            "hiring"
+          ],
+          "in": "query",
+          "name": "enrich",
+          "type": "string"
+        },
+        {
+          "description": "ATS provider for hiring enrichment",
+          "enum": [
+            "greenhouse",
+            "lever",
+            "ashby",
+            "workday",
+            "smartrecruiters"
+          ],
+          "in": "query",
+          "name": "ats",
+          "type": "string"
+        },
+        {
+          "description": "Careers board slug for hiring (greenhouse/lever/ashby/smartrecruiters)",
+          "in": "query",
+          "name": "careers_slug",
+          "type": "string"
+        },
+        {
+          "description": "Workday tenant (hiring, when ats=workday)",
+          "in": "query",
+          "name": "tenant",
+          "type": "string"
+        },
+        {
+          "description": "Workday datacenter shard (hiring, when ats=workday)",
+          "in": "query",
+          "name": "datacenter",
+          "type": "string"
+        },
+        {
+          "description": "Workday career site (hiring, when ats=workday)",
+          "in": "query",
+          "name": "site",
+          "type": "string"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-company-search": {
+      "id": "sec-company-search",
+      "method": "GET",
+      "path": "/sec/company/search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "q",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Ticker symbol or company name",
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "type": "string",
+          "x-example": "apple"
+        },
+        {
+          "description": "Max matches, default 10, max 100",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-company-submissions": {
+      "id": "sec-company-submissions",
+      "method": "GET",
+      "path": "/sec/company/submissions",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "form",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Filter by form type, e.g. 10-K, 10-Q, 8-K",
+          "in": "query",
+          "name": "form",
+          "type": "string",
+          "x-example": "10-K"
+        },
+        {
+          "description": "Earliest filing date (YYYY-MM-DD)",
+          "in": "query",
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "description": "Latest filing date (YYYY-MM-DD)",
+          "in": "query",
+          "name": "to",
+          "type": "string"
+        },
+        {
+          "description": "Max filings, default 50, max 500",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-filing": {
+      "id": "sec-filing",
+      "method": "GET",
+      "path": "/sec/filing",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "accession",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Accession number",
+          "in": "query",
+          "name": "accession",
+          "required": true,
+          "type": "string",
+          "x-example": "0000320193-25-000079"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-filing-sections": {
+      "id": "sec-filing-sections",
+      "method": "GET",
+      "path": "/sec/filing/sections",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "accession",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "items",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "max_chars",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Accession number",
+          "in": "query",
+          "name": "accession",
+          "required": true,
+          "type": "string",
+          "x-example": "0000320193-25-000079"
+        },
+        {
+          "description": "Comma-separated item numbers to return, e.g. 1A,7",
+          "in": "query",
+          "name": "items",
+          "type": "string",
+          "x-example": "1A,7"
+        },
+        {
+          "description": "Max characters per section, default 20000, max 200000",
+          "in": "query",
+          "name": "max_chars",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-financials": {
+      "id": "sec-financials",
+      "method": "GET",
+      "path": "/sec/financials",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "statement",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "income",
+            "balance",
+            "cash_flow"
+          ]
+        },
+        {
+          "name": "period",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "annual",
+            "quarterly"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Statement, default income",
+          "enum": [
+            "income",
+            "balance",
+            "cash_flow"
+          ],
+          "in": "query",
+          "name": "statement",
+          "type": "string"
+        },
+        {
+          "description": "Period basis, default annual",
+          "enum": [
+            "annual",
+            "quarterly"
+          ],
+          "in": "query",
+          "name": "period",
+          "type": "string"
+        },
+        {
+          "description": "Number of periods, default 5, max 20",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-frames": {
+      "id": "sec-frames",
+      "method": "GET",
+      "path": "/sec/frames",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "concept",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "period",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "taxonomy",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "dei",
+            "ifrs-full",
+            "srt",
+            "us-gaap"
+          ]
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "XBRL concept tag, e.g. Assets, Revenues",
+          "in": "query",
+          "name": "concept",
+          "required": true,
+          "type": "string",
+          "x-example": "Assets"
+        },
+        {
+          "description": "Reporting frame, e.g. CY2024, CY2024Q1, CY2024Q4I",
+          "in": "query",
+          "name": "period",
+          "required": true,
+          "type": "string",
+          "x-example": "CY2024Q4I"
+        },
+        {
+          "description": "Unit of measure, default USD",
+          "in": "query",
+          "name": "unit",
+          "type": "string",
+          "x-example": "USD"
+        },
+        {
+          "description": "XBRL taxonomy, default us-gaap",
+          "enum": [
+            "dei",
+            "ifrs-full",
+            "srt",
+            "us-gaap"
+          ],
+          "in": "query",
+          "name": "taxonomy",
+          "type": "string"
+        },
+        {
+          "description": "Max companies, default 200, max 2000",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-full-text-search": {
+      "id": "sec-full-text-search",
+      "method": "GET",
+      "path": "/sec/full-text-search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "q",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "forms",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Search query (supports quoted phrases)",
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "type": "string",
+          "x-example": "artificial intelligence"
+        },
+        {
+          "description": "Filter by form types, comma-separated",
+          "in": "query",
+          "name": "forms",
+          "type": "string",
+          "x-example": "10-K"
+        },
+        {
+          "description": "Earliest filing date (YYYY-MM-DD)",
+          "in": "query",
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "description": "Latest filing date (YYYY-MM-DD)",
+          "in": "query",
+          "name": "to",
+          "type": "string"
+        },
+        {
+          "description": "1-based page number, default 1",
+          "in": "query",
+          "name": "page",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-insider": {
+      "id": "sec-insider",
+      "method": "GET",
+      "path": "/sec/insider",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "ticker",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "SEC CIK (numeric or zero-padded)",
+          "in": "query",
+          "name": "cik",
+          "type": "string",
+          "x-example": "320193"
+        },
+        {
+          "description": "Ticker symbol (alternative to cik)",
+          "in": "query",
+          "name": "ticker",
+          "type": "string",
+          "x-example": "AAPL"
+        },
+        {
+          "description": "Max transactions, default 10, max 30",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "sec-institutional-holdings": {
+      "id": "sec-institutional-holdings",
+      "method": "GET",
+      "path": "/sec/institutional-holdings",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "cik",
+          "in": "query",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "type": "integer"
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Institutional manager CIK",
+          "in": "query",
+          "name": "cik",
+          "required": true,
+          "type": "string",
+          "x-example": "1067983"
+        },
+        {
+          "description": "Max holdings, default 50, max 1000",
+          "in": "query",
+          "name": "limit",
+          "type": "integer"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}
